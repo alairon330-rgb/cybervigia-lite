@@ -1,5 +1,9 @@
 # Cyber Vigia Lite 🦉
 
+<p align="center">
+  <img src="assets/cybervigia_lite_logo.svg" width="160" alt="Logo Cyber Vigia Lite">
+</p>
+
 Ferramenta de OSINT (código aberto) para verificação de e-mail — feita em **Python puro**, sem nenhuma biblioteca externa. Roda igual em **CMD (Windows)**, **Kali Linux** e **Termux (Android)**.
 
 Projeto da [Cyber Vigia](https://instagram.com/cybervigia).
