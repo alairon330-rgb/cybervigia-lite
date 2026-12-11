@@ -73,15 +73,23 @@ def _tem_respostas(resposta_dns):
     return ancount > 0
 
 
-def validar_dominio(email, timeout=3):
+SERVIDORES_DNS = ["8.8.8.8", "1.1.1.1"]
+
+
+def validar_dominio(email, timeout=5):
     try:
         dominio = email.split("@", 1)[1]
     except IndexError:
         return False, "e-mail sem domínio"
 
-    resposta = _consultar_dns(dominio, tipo=15, timeout=timeout)
-    if resposta and _tem_respostas(resposta):
-        return True, "domínio possui registro MX"
+    # Tenta MX em mais de um servidor; repete só se der timeout (sem resposta)
+    for servidor in SERVIDORES_DNS:
+        for _ in range(2):
+            resposta = _consultar_dns(dominio, tipo=15, servidor=servidor, timeout=timeout)
+            if resposta is not None:
+                if _tem_respostas(resposta):
+                    return True, f"domínio possui registro MX (DNS {servidor})"
+                break
 
     try:
         socket.getaddrinfo(dominio, None)
