@@ -18,6 +18,7 @@ import urllib.parse
 import urllib.error
 import os
 import datetime
+import time
 
 
 # ---------- ETAPA 1: VALIDAÇÃO DE FORMATO ----------
@@ -269,10 +270,34 @@ def verificar_email(email):
     print(f"\nRelatório salvo em: {caminho}\n")
 
 
+PAUSA_ENTRE_EMAILS = 2  # segundos, evita bloqueio dos sites
+
+
+def verificar_lote(caminho_arquivo):
+    try:
+        with open(caminho_arquivo, encoding="utf-8") as arq:
+            emails = [
+                linha.strip()
+                for linha in arq
+                if linha.strip() and not linha.strip().startswith("#")
+            ]
+    except FileNotFoundError:
+        print(f"Arquivo não encontrado: {caminho_arquivo}")
+        return
+
+    print(f"\n[ Modo lote ] {len(emails)} e-mail(s) para verificar\n")
+    for i, email in enumerate(emails, start=1):
+        print(f"--- {i}/{len(emails)} ---")
+        verificar_email(email)
+        if i < len(emails):
+            time.sleep(PAUSA_ENTRE_EMAILS)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        alvo = sys.argv[1]
+    if len(sys.argv) > 2 and sys.argv[1] in ("--lote", "-l"):
+        verificar_lote(sys.argv[2])
+    elif len(sys.argv) > 1:
+        verificar_email(sys.argv[1])
     else:
         alvo = input("Digite o e-mail para verificar: ").strip()
-
-    verificar_email(alvo)
+        verificar_email(alvo)
