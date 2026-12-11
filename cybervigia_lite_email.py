@@ -255,7 +255,7 @@ def checar_microsoft(email):
         with urllib.request.urlopen(req, timeout=6) as resp:
             dados = json.loads(resp.read().decode())
         resultado = dados.get("IfExistsResult")
-        if resultado == 0:
+        if resultado in (0, 5, 6):
             return True
         if resultado == 1:
             return False
@@ -433,7 +433,11 @@ def verificar_email(email, csv_ativo=False):
         linhas.append("[3] Busca em sites:")
         resultados = buscar_em_sites(email)
         for site, valor in resultados.items():
-            linhas.append(f"    - {site:<22} ... {_formatar_resultado(valor)}")
+            texto = _formatar_resultado(valor)
+            # A Microsoft pode dizer "não encontrado" para conta pessoal que existe
+            if site == "Microsoft (Bing/Edge)" and valor is False:
+                texto += " (pode dar falso negativo em conta pessoal)"
+            linhas.append(f"    - {site:<22} ... {texto}")
 
     print()
     for linha in linhas:
