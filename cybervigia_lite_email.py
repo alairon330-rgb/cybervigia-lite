@@ -17,6 +17,7 @@ import urllib.request
 import urllib.parse
 import urllib.error
 import os
+import csv
 import datetime
 import time
 
@@ -244,11 +245,49 @@ def salvar_relatorio(linhas):
     return caminho
 
 
-def verificar_email(email):
+ARQUIVO_CSV = "resultados_cybervigia_lite.csv"
+NOMES_SITES = ["Gravatar", "GitHub", "Duolingo", "Firefox", "Pinterest", "X (Twitter)"]
+
+
+def _valor_csv(valor):
+    if valor is True:
+        return "ENCONTRADO"
+    if valor is False:
+        return "NAO_ENCONTRADO"
+    return "INDISPONIVEL"
+
+
+def salvar_csv(email, formato_ok, dominio_ok, resultados):
+    os.makedirs(PASTA_RELATORIOS, exist_ok=True)
+    caminho = os.path.join(PASTA_RELATORIOS, ARQUIVO_CSV)
+    novo = not os.path.exists(caminho)
+    agora = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    col_dominio = "" if dominio_ok is None else ("SIM" if dominio_ok else "NAO")
+    if resultados is None:
+        cols_sites = [""] * len(NOMES_SITES)
+    else:
+        cols_sites = [_valor_csv(resultados[s]) for s in NOMES_SITES]
+
+    linha = [agora, email, "SIM" if formato_ok else "NAO", col_dominio] + cols_sites
+
+    with open(caminho, "a", newline="", encoding="utf-8") as arq:
+        escritor = csv.writer(arq, delimiter=";")
+        if novo:
+            arq.write("\ufeff")
+            escritor.writerow(["data_hora", "email", "formato_valido", "dominio_valido"] + NOMES_SITES)
+        escritor.writerow(linha)
+    return caminho
+
+
+def verificar_email(email, csv_ativo=False):
     linhas = [f"[ Cyber Vigia Lite ] Verificando: {email}", "-" * 50]
 
     formato_ok = validar_formato(email)
     linhas.append(f"[1] Formato válido ........ {'SIM' if formato_ok else 'NÃO'}")
+
+    dominio_ok = None
+    resultados = None
 
     if not formato_ok:
         linhas.append("-> E-mail com sintaxe inválida, abortando verificação.")
@@ -267,13 +306,18 @@ def verificar_email(email):
         print(linha)
 
     caminho = salvar_relatorio(linhas)
-    print(f"\nRelatório salvo em: {caminho}\n")
+    print(f"\nRelatório salvo em: {caminho}")
+
+    if csv_ativo:
+        caminho_csv = salvar_csv(email, formato_ok, dominio_ok, resultados)
+        print(f"CSV atualizado em: {caminho_csv}")
+    print()
 
 
 PAUSA_ENTRE_EMAILS = 2  # segundos, evita bloqueio dos sites
 
 
-def verificar_lote(caminho_arquivo):
+def verificar_lote(caminho_arquivo, csv_ativo=False):
     try:
         with open(caminho_arquivo, encoding="utf-8") as arq:
             emails = [
@@ -288,16 +332,20 @@ def verificar_lote(caminho_arquivo):
     print(f"\n[ Modo lote ] {len(emails)} e-mail(s) para verificar\n")
     for i, email in enumerate(emails, start=1):
         print(f"--- {i}/{len(emails)} ---")
-        verificar_email(email)
+        verificar_email(email, csv_ativo)
         if i < len(emails):
             time.sleep(PAUSA_ENTRE_EMAILS)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 2 and sys.argv[1] in ("--lote", "-l"):
-        verificar_lote(sys.argv[2])
-    elif len(sys.argv) > 1:
-        verificar_email(sys.argv[1])
+    argumentos = sys.argv[1:]
+    csv_ativo = "--csv" in argumentos
+    argumentos = [a for a in argumentos if a != "--csv"]
+
+    if len(argumentos) >= 2 and argumentos[0] in ("--lote", "-l"):
+        verificar_lote(argumentos[1], csv_ativo)
+    elif len(argumentos) >= 1:
+        verificar_email(argumentos[0], csv_ativo)
     else:
         alvo = input("Digite o e-mail para verificar: ").strip()
-        verificar_email(alvo)
+        verificar_email(alvo, csv_ativo)
