@@ -216,6 +216,28 @@ def checar_twitter(email):
         return None
 
 
+def checar_microsoft(email):
+    url = "https://login.microsoftonline.com/common/GetCredentialType"
+    corpo = json.dumps({"Username": email}).encode()
+    headers = {
+        "User-Agent": "Mozilla/5.0 (CyberVigiaLite)",
+        "Content-Type": "application/json; charset=utf-8",
+        "Accept": "application/json",
+    }
+    req = urllib.request.Request(url, data=corpo, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            dados = json.loads(resp.read().decode())
+        resultado = dados.get("IfExistsResult")
+        if resultado == 0:
+            return True
+        if resultado == 1:
+            return False
+        return None
+    except Exception:
+        return None
+
+
 def buscar_em_sites(email):
     return {
         "Gravatar": checar_gravatar(email),
@@ -224,6 +246,7 @@ def buscar_em_sites(email):
         "Firefox": checar_firefox(email),
         "Pinterest": checar_pinterest(email),
         "X (Twitter)": checar_twitter(email),
+        "Microsoft (Bing)": checar_microsoft(email),
     }
 
 
@@ -254,7 +277,7 @@ def salvar_relatorio(linhas):
 
 
 ARQUIVO_CSV = "resultados_cybervigia_lite.csv"
-NOMES_SITES = ["Gravatar", "GitHub", "Duolingo", "Firefox", "Pinterest", "X (Twitter)"]
+NOMES_SITES = ["Gravatar", "GitHub", "Duolingo", "Firefox", "Pinterest", "X (Twitter)", "Microsoft (Bing)"]
 
 
 def _valor_csv(valor):
@@ -307,7 +330,7 @@ def verificar_email(email, csv_ativo=False):
         linhas.append("[3] Busca em sites:")
         resultados = buscar_em_sites(email)
         for site, valor in resultados.items():
-            linhas.append(f"    - {site:<12} ... {_formatar_resultado(valor)}")
+            linhas.append(f"    - {site:<18} ... {_formatar_resultado(valor)}")
 
     print()
     for linha in linhas:
