@@ -17,7 +17,7 @@ Dado um e-mail, a ferramenta roda 3 verificações:
    - Firefox Accounts
    - Pinterest (pode aparecer como "indisponível")
    - X (Twitter)
-   - Microsoft (Bing / Outlook / Hotmail / Edge)
+   - Microsoft (Bing / Outlook / Hotmail / Edge) — pode dar falso negativo em contas pessoais
    - Apple (iPhone / iCloud)
    - Dropbox
 
