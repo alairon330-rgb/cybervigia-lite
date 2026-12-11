@@ -17,6 +17,9 @@ Dado um e-mail, a ferramenta roda 3 verificações:
    - Firefox Accounts
    - Pinterest (pode aparecer como "indisponível")
    - X (Twitter)
+   - Microsoft (Bing / Outlook / Hotmail / Edge)
+   - Apple (iPhone / iCloud)
+   - Dropbox
 
 Além disso, cada verificação é salva em arquivo na pasta `relatorios/`.
 
@@ -75,6 +78,8 @@ python cybervigia_lite_email.py --csv --lote lista.txt
 
 O arquivo fica em `relatorios/resultados_cybervigia_lite.csv`. Ele usa `;` como separador, pra abrir direto no Excel em português.
 
+> **Atenção:** se as colunas de sites mudarem (ex.: ao adicionar um site novo), o cabeçalho do CSV muda também. Antes de rodar de novo, mova o CSV antigo pra outro nome (ex.: `mv relatorios/resultados_cybervigia_lite.csv relatorios/resultados_antigo.csv`), senão as linhas novas ficam sem cabeçalho correspondente.
+
 ### Onde ficam os arquivos
 
 | Arquivo | Conteúdo |
@@ -90,12 +95,15 @@ O arquivo fica em `relatorios/resultados_cybervigia_lite.csv`. Ele usa `;` como 
 [1] Formato válido ........ SIM
 [2] Domínio válido ........ SIM (domínio possui registro MX (DNS 8.8.8.8))
 [3] Busca em sites:
-    - Gravatar     ... não encontrado
-    - GitHub       ... não encontrado
-    - Duolingo     ... não encontrado
-    - Firefox      ... não encontrado
-    - Pinterest    ... indisponível (não deu pra checar agora)
-    - X (Twitter)  ... não encontrado
+    - Gravatar               ... não encontrado
+    - GitHub                 ... não encontrado
+    - Duolingo               ... não encontrado
+    - Firefox                ... não encontrado
+    - Pinterest              ... indisponível (não deu pra checar agora)
+    - X (Twitter)            ... não encontrado
+    - Microsoft (Bing/Edge)  ... não encontrado
+    - Apple (iPhone)         ... não encontrado
+    - Dropbox                ... não encontrado
 
 Relatório salvo em: relatorios/relatorio_cybervigia_lite.txt
 ```
