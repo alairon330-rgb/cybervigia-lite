@@ -16,6 +16,8 @@ import json
 import urllib.request
 import urllib.parse
 import urllib.error
+import os
+import datetime
 
 
 # ---------- ETAPA 1: VALIDAÇÃO DE FORMATO ----------
@@ -225,26 +227,46 @@ def _formatar_resultado(valor):
 
 # ---------- RELATÓRIO ----------
 
+PASTA_RELATORIOS = "relatorios"
+ARQUIVO_RELATORIO = "relatorio_cybervigia_lite.txt"
+
+
+def salvar_relatorio(linhas):
+    os.makedirs(PASTA_RELATORIOS, exist_ok=True)
+    caminho = os.path.join(PASTA_RELATORIOS, ARQUIVO_RELATORIO)
+    agora = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with open(caminho, "a", encoding="utf-8") as arq:
+        arq.write(f"=== {agora} ===\n")
+        for linha in linhas:
+            arq.write(linha + "\n")
+        arq.write("\n")
+    return caminho
+
+
 def verificar_email(email):
-    print(f"\n[ Cyber Vigia Lite ] Verificando: {email}")
-    print("-" * 50)
+    linhas = [f"[ Cyber Vigia Lite ] Verificando: {email}", "-" * 50]
 
     formato_ok = validar_formato(email)
-    print(f"[1] Formato válido ........ {'SIM' if formato_ok else 'NÃO'}")
+    linhas.append(f"[1] Formato válido ........ {'SIM' if formato_ok else 'NÃO'}")
 
     if not formato_ok:
-        print("-> E-mail com sintaxe inválida, abortando verificação.\n")
-        return
+        linhas.append("-> E-mail com sintaxe inválida, abortando verificação.")
+    else:
+        dominio_ok, motivo = validar_dominio(email)
+        status = "SIM" if dominio_ok else "NÃO"
+        linhas.append(f"[2] Domínio válido ........ {status} ({motivo})")
 
-    dominio_ok, motivo = validar_dominio(email)
-    status = "SIM" if dominio_ok else "NÃO"
-    print(f"[2] Domínio válido ........ {status} ({motivo})")
+        linhas.append("[3] Busca em sites:")
+        resultados = buscar_em_sites(email)
+        for site, valor in resultados.items():
+            linhas.append(f"    - {site:<12} ... {_formatar_resultado(valor)}")
 
-    print("[3] Busca em sites:")
-    resultados = buscar_em_sites(email)
-    for site, valor in resultados.items():
-        print(f"    - {site:<10} ... {_formatar_resultado(valor)}")
     print()
+    for linha in linhas:
+        print(linha)
+
+    caminho = salvar_relatorio(linhas)
+    print(f"\nRelatório salvo em: {caminho}\n")
 
 
 if __name__ == "__main__":
